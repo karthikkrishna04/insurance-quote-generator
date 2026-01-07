@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Insurance Quote Generator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h2>Instant Personalized Insurance Quote</h2>
+<form id="quoteForm">
+<input id="name" placeholder="Name" required><br>
+<input id="age" type="number" placeholder="Age" required><br>
+<input id="city" placeholder="City" required><br>
+<select id="smoker">
+<option value="no">Non-Smoker</option>
+<option value="yes">Smoker</option>
+</select><br><br>
+<button type="submit">Get Quote</button>
+</form>
+<div id="result"></div>
+<script>
+document.getElementById("quoteForm").onsubmit = function(e){
+e.preventDefault();
+fetch("/get_quote",{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:name.value,age:age.value,city:city.value,smoker:smoker.value
+})}).then(r=>r.json()).then(d=>{
+let out="<h3>Risk Level: "+d.risk_level+"</h3>";
+d.plans.forEach(p=>{
+out+=`<p><b>${p.plan}</b><br>Coverage:${p.coverage}<br>Premium:₹${p.premium}</p>`;
+});
+document.getElementById("result").innerHTML=out;
+});
+};
+</script>
+</body>
+</html>
